@@ -358,6 +358,38 @@ def test_editor_construction_and_import_preserve_parser_logging(tmp_path):
     assert "by reading into memory" in result.stderr
 
 
+@pytest.mark.parametrize("kind", ["reader", "editor", "writer"])
+def test_editor_family_is_silent_in_a_fresh_process(tmp_path, kind):
+    path = tmp_path / "source.pdf"
+    path.write_bytes(THREE)
+    program = textwrap.dedent(
+        """
+        import sys
+        from docling_parse import PdfEditor, PdfReader, PdfWriter
+
+        path = sys.argv[1]
+        open_document = {
+            "reader": lambda: PdfReader(path),
+            "editor": lambda: PdfEditor(source=path),
+            "writer": lambda: PdfWriter(clone_from=path),
+        }[sys.argv[2]]
+        with open_document() as document:
+            if isinstance(document, PdfEditor):
+                assert document.extract_text(page_no=1) == "alpha"
+            else:
+                assert document.pages[0].extract_text() == "alpha"
+        """
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", program, str(path), kind],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=8,
+    )
+    assert result.stderr == ""
+
+
 @pytest.mark.skipif(not hasattr(os, "mkfifo"), reason="Requires a POSIX FIFO")
 @pytest.mark.parametrize("getter", ["is_open", "is_editing"])
 def test_blocked_editor_getter_releases_the_gil(tmp_path, getter):

@@ -95,7 +95,8 @@ document's form, language, XMP, outline and structure information.
   starts a separate editing copy on its first change. Copied page streams
   belong to the destination, and the cache of parsed import sources is bounded.
 - **Logging.** Creating an Editor, Reader or Writer preserves the process
-  logging level. Editor calls use the existing native logging configuration.
+  logging level. Editor calls use the existing native logging configuration,
+  which is `fatal` until a parser sets another level.
 - **Page handles.** Removing or moving pages, or inserting before existing
   pages, invalidates old handles with `PdfStaleHandleError`. Take a new handle
   afterward. In-place edits and appending at the end keep them valid.

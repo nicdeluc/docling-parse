@@ -348,6 +348,9 @@ namespace
 
 PYBIND11_MODULE(pdf_parsers, m) {
 
+  // Native logging is fatal-only until a parser sets a level.
+  loguru::g_stderr_verbosity = loguru::Verbosity_FATAL;
+
   // ============= Decode Page Config =============
 
   pybind11::class_<pdflib::decode_config>(m, "DecodePageConfig",
